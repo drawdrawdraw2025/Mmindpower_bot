@@ -16,6 +16,7 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "openai/gpt-oss-120b"
 
 OWNER_CHAT = 7102918717          # Balu (@Mmindpower1)
+AUTO_SUPPORT_REQUESTS = False    # Pause unsolicited payment requests; manual commands remain available
 DAILY_LIMIT = 90                 # questions per day
 AI_DAILY_LIMIT = 90
 AI_WARN_AT = 75
@@ -894,7 +895,7 @@ def send_question(chat_id):
     cur = current_q(us)
     if not cur:
         send_text(chat_id, "🎉 <b>All available quiz sets are complete!</b> More sets coming soon.")
-        if not us.get("donate_final"):
+        if AUTO_SUPPORT_REQUESTS and not us.get("donate_final"):
             us["donate_final"] = True
             send_donate(chat_id)
         us["active"] = False
@@ -994,7 +995,8 @@ def tick_user(chat_id, now):
         if us.get("donate_day") != us["day"]:
             us["donate_day"] = us["day"]
             send_text(chat_id, "🎉 <b>Today's 90 questions complete!</b> Amazing focus! 🚀")
-            send_donate(chat_id)
+            if AUTO_SUPPORT_REQUESTS:
+                send_donate(chat_id)
             save_state()
         return
     if not (SEND_HOUR_START <= now.hour < SEND_HOUR_END):
@@ -1845,7 +1847,7 @@ def handle(update):
                        {"text": "📺 YouTube", "url": "https://youtube.com/@mmindpower"}],
                       [{"text": "🌐 Direct link / थेट लिंक", "url": APP_REAL}]]})
         us = USERS.setdefault(str(chat_id), default_state())
-        if not us.get("wall_sent"):
+        if AUTO_SUPPORT_REQUESTS and not us.get("wall_sent"):
             png = support_wall_png()
             capw = ("🧱 <b>Support Wall — तुमच्या सोयीसाठी 💛</b>\n"
                     "₹5 भरलेली, एडिट करता येते ✏️ — <b>Paytm / GPay / BHIM</b> ने स्कॅन करा 📸\n"
@@ -1906,7 +1908,8 @@ def main():
     USERS = gh_get_state() or {}
     print("quiz users:", len(USERS))
     try:
-        qr_relay_autopost()
+        if AUTO_SUPPORT_REQUESTS:
+            qr_relay_autopost()
     except Exception as e:
         print("qr relay boot err:", e)
     try:
