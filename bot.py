@@ -17,6 +17,7 @@ MODEL = "openai/gpt-oss-120b"
 
 OWNER_CHAT = 7102918717          # Balu (@Mmindpower1)
 AUTO_SUPPORT_REQUESTS = False    # Pause unsolicited payment requests; manual commands remain available
+CHANNEL_DIGEST_ENABLED = False   # Keep the daily digest private, not posted to the channel
 DAILY_LIMIT = 90                 # questions per day
 AI_DAILY_LIMIT = 90
 AI_WARN_AT = 75
@@ -1086,7 +1087,7 @@ def channel_scheduler(ist_now):
         if post:
             channel_post(post)
         save_state(force=True)
-    if hh == 21 and m.get("ch_dig") != today:
+    if CHANNEL_DIGEST_ENABLED and hh == 21 and m.get("ch_dig") != today:
         m["ch_dig"] = today
         channel_post(digest_post(ist_now, today))
         save_state(force=True)
