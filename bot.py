@@ -812,8 +812,9 @@ def q_text_block(set_letter, index, q, us):
     opts = [html.escape(str(o or ""), quote=False) for o in q.get("options", [])]
     letters = ["A", "B", "C", "D"]
     opt_lines = "\n".join(f"<b>{letters[i]})</b> {opts[i]}" for i in range(min(4, len(opts))))
+    today_count = f"{us['today_sent']}/{DAILY_LIMIT}" if us['today_sent'] <= DAILY_LIMIT else str(us['today_sent'])
     head = (f"📚 <b>Daily Quiz — Set {set_letter}</b>  "
-            f"(Q {index + 1}/{len(DATA[set_letter])} • today {us['today_sent']}/{DAILY_LIMIT})\n\n")
+            f"(Q {index + 1}/{len(DATA[set_letter])} • today {today_count})\n\n")
     mr, en, png_rows = prepare_data(mr, en)
     return head, mr, en, opt_lines, png_rows
 
@@ -994,7 +995,7 @@ def tick_user(chat_id, now):
     if us["today_sent"] >= DAILY_LIMIT:
         if us.get("donate_day") != us["day"]:
             us["donate_day"] = us["day"]
-            send_text(chat_id, "🎉 <b>Today's 90 questions complete!</b> Amazing focus! 🚀")
+            send_text(chat_id, "🎉 <b>Today's 90 automatic questions complete!</b> Tap Next question now to keep practising. 🚀")
             if AUTO_SUPPORT_REQUESTS:
                 send_donate(chat_id)
             save_state()
@@ -1303,8 +1304,8 @@ def handle_callback(cb):
         edit_text(chat_id, msg_id, body + tail, reply_markup=kb_show(qid))
         ack("Correct!" if chosen == ci else f"Correct answer: {letters[ci]}")
         if qid == cur_qid:
-            advance(chat_id, when=time.time() + ANSWERED_NEXT_SECS)
             us["_answered_qid"] = qid
+            advance(chat_id, when=time.time() + ANSWERED_NEXT_SECS)
         # old/skipped questions: no state change — buttons keep working
 
     elif kind == "rev":
@@ -1320,8 +1321,8 @@ def handle_callback(cb):
         edit_text(chat_id, msg_id, body + tail, reply_markup=kb_show(qid))
         ack(f"Correct answer: {'ABCD'[ci]}")
         if qid == cur_qid:
-            advance(chat_id, when=time.time() + ANSWERED_NEXT_SECS)
             us["_answered_qid"] = qid
+            advance(chat_id, when=time.time() + ANSWERED_NEXT_SECS)
 
     elif kind == "exp":
         qid = parts[1]
@@ -1430,7 +1431,26 @@ def handle_callback(cb):
         ack()
 
     elif kind == "next":
+        today = datetime.datetime.now(IST).strftime("%Y-%m-%d")
         qid = parts[1] if len(parts) > 1 else ""
+        if us.get("day") == today and us.get("today_sent", 0) >= DAILY_LIMIT:
+            # Beyond the automatic daily quota, send only on an explicit tap.
+            # Old buttons must not skip or duplicate the latest question.
+            if not us.get("active"):
+                ack("Quiz paused or all available questions completed.")
+                return
+            if qid == cur_qid and us.get("pending_qid") == qid:
+                advance(chat_id, when=0)
+                if not us.get("active"):
+                    send_text(chat_id, "🎉 <b>All available quiz sets are complete!</b> More sets coming soon.")
+                    ack("All available questions completed.")
+                    return
+            elif not (us.get("pending_qid") is None and qid == us.get("_answered_qid")):
+                ack("Please use the button on your latest question.")
+                return
+            send_question(chat_id)
+            ack("Next question sent!")
+            return
         if cur and qid == cur_qid:
             advance(chat_id, when=0)
         else:
