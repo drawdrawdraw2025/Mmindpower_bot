@@ -32,7 +32,7 @@ WELCOME = (
     "📣 <b>Join our Channel:</b> @mmindpower_1 — daily quiz & answers 🔔\n"
     "📺 <b>Subscribe on YouTube:</b> youtube.com/@mmindpower 🔔\n\n"
     "✨ <b>What I can do:</b>\n"
-    "• 📚 <b>Daily Quiz</b> — 90 Talathi/MPSC questions per day with clickable answers & explanations (/quiz)\n"
+    "• 📚 <b>Daily Quiz</b> — 90 Talathi/MPSC questions per day with clickable answers & explanations. Choose a day and restart: /quiz_reset\n"
     "• 💬 AI chat — send any message for an AI answer\n\n"
     "Commands: /quiz /quiz_pause /quiz_resume /quiz_status /quiz_reset /help"
 )
@@ -1864,7 +1864,8 @@ def handle(update):
                   reply_markup={"inline_keyboard": [
                       [{"text": "📣 Join @mmindpower_1", "url": "https://t.me/mmindpower_1"}],
                       [{"text": "🎯 Open Mini App", "url": MINIAPP_LINK},
-                       {"text": "📺 YouTube", "url": "https://youtube.com/@mmindpower"}]]})
+                       {"text": "📺 YouTube", "url": "https://youtube.com/@mmindpower"}],
+                      [{"text": "/quiz_reset", "callback_data": "go|reset"}]]})
         us = USERS.setdefault(str(chat_id), default_state())
         if AUTO_SUPPORT_REQUESTS and not us.get("wall_sent"):
             png = support_wall_png()
