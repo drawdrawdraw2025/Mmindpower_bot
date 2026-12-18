@@ -1864,8 +1864,7 @@ def handle(update):
                   reply_markup={"inline_keyboard": [
                       [{"text": "📣 Join @mmindpower_1", "url": "https://t.me/mmindpower_1"}],
                       [{"text": "🎯 Open Mini App", "url": MINIAPP_LINK},
-                       {"text": "📺 YouTube", "url": "https://youtube.com/@mmindpower"}],
-                      [{"text": "🌐 Direct link / थेट लिंक", "url": APP_REAL}]]})
+                       {"text": "📺 YouTube", "url": "https://youtube.com/@mmindpower"}]]})
         us = USERS.setdefault(str(chat_id), default_state())
         if AUTO_SUPPORT_REQUESTS and not us.get("wall_sent"):
             png = support_wall_png()
