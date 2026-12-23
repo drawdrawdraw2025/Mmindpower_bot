@@ -47,7 +47,6 @@ HELP = (
     "/quiz_reset — restart from any day (picker)\n\n"
     "🤖 <b>Bot</b>\n"
     "/reset — clear AI chat memory\n"
-    "/donate — ☕ support Mmindpower (optional, ₹5)\n"
     "/app — 📚 practice app (all sets, any time)\n"
     "/help — this help\n"
     "/about — about this bot\n\n"
@@ -1667,6 +1666,9 @@ def handle(update):
     mark_seen(chat_id)
     ensure_menu_button(chat_id)
     token0 = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
+    if token0 in ("/donate", "/support", "/supportwall", "/upirepost", "/qrpost"):
+        send_text(chat_id, "Payment options are currently unavailable. Practice remains free. 🎓")
+        return
     if token0 == "/audience":
         if chat_id == OWNER_CHAT:
             send_text(chat_id, audience_report())
@@ -1919,8 +1921,6 @@ def main():
         {"command": "quiz_status", "description": "📊 Your quiz progress"},
         {"command": "quiz_reset", "description": "🔄 Restart from any day"},
         {"command": "reset", "description": "🧹 Clear AI chat memory"},
-        {"command": "donate", "description": "☕ Support Mmindpower (optional ₹5)"},
-        {"command": "support", "description": "🧱 Support Wall — QR scan (Paytm/any UPI)"},
         {"command": "app", "description": "📚 Practice app (all sets)"},
         {"command": "help", "description": "❓ Help"},
         {"command": "about", "description": "🤖 About this bot"},
